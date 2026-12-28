@@ -1,0 +1,33 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "properties": {
+      "index": { "type": "integer", "description": "Zero-based item index." },
+      "id": { "type": "string", "description": "Optional caller-provided record ID." },
+      "allValid": { "type": "boolean", "description": "True if every provided field passed validation." },
+      "ibanResult": { "type": "object", "description": "IBAN checksum, normalized format, country, length, and Saudi bank lookup result." },
+      "vatResult": { "type": "object", "description": "GCC/Saudi VAT or TRN validation result." },
+      "crResult": { "type": "object", "description": "Saudi CR / Unified National Number validation result." }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Validation Results",
+      "transformation": {
+        "fields": ["index", "id", "allValid", "ibanResult", "vatResult", "crResult"]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "index": { "label": "#", "format": "number" },
+          "id": { "label": "ID", "format": "text" },
+          "allValid": { "label": "All Valid", "format": "boolean" },
+          "ibanResult": { "label": "IBAN Check", "format": "object" },
+          "vatResult": { "label": "VAT Check", "format": "object" },
+          "crResult": { "label": "CR Check", "format": "object" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "title": "GCC & Saudi IBAN, VAT & CR Validator Input",
+  "description": "Validate one or more Saudi Arabia and GCC IBANs, VAT/TRN tax numbers, and Saudi Commercial Registration (CR / Unified 7xx) numbers in bulk using official checksum and format rules.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "items": {
+      "title": "Records to validate (batch)",
+      "type": "array",
+      "description": "Array of objects. Each item can include any combination of `iban`, `vatNumber`, `crNumber`, and optional `country` (`SA`, `AE`, `KW`, `BH`, `QA`, `OM`) plus optional `id` for matching results back to your CRM/database.",
+      "editor": "json",
+      "default": [
+        {
+          "id": "vendor-1",
+          "country": "SA",
+          "iban": "SA0380000000608010167519",
+          "vatNumber": "310122393500003",
+          "crNumber": "7001234567"
+        }
+      ],
+      "prefill": [
+        {
+          "id": "vendor-1",
+          "country": "SA",
+          "iban": "SA0380000000608010167519",
+          "vatNumber": "310122393500003",
+          "crNumber": "7001234567"
+        }
+      ]
+    }
+  },
+  "required": ["items"]
+}

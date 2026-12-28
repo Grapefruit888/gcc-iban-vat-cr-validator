@@ -1,0 +1,14 @@
+{
+  "actorSpecification": 1,
+  "name": "gcc-iban-vat-cr-validator",
+  "title": "GCC & Saudi IBAN, VAT (TRN) & CR Bulk Validator API",
+  "description": "Offline bulk validator for Saudi Arabia & GCC IBANs (ISO 7064 Mod-97 + Saudi bank lookup), VAT/TRN numbers, and Saudi CR/unified 700 numbers. Zero scraping, fast Node.js, ready for n8n, Make, API, and MCP AI agents.",
+  "version": "1.0",
+  "meta": {
+    "templateId": "ts-empty"
+  },
+  "input": "./input_schema.json",
+  "output": "./dataset_schema.json",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md"
+}
