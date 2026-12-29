@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "GCC IBAN, VAT & CR Validator output",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Results dataset",
+      "description": "Dataset containing the GCC IBAN, VAT, and CR validation results.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
