@@ -1,12 +1,13 @@
 {
   "actorOutputSchemaVersion": 1,
-  "title": "GCC IBAN, VAT & CR Validator output",
+  "title": "GCC IBAN, VAT and CR validation output",
+  "description": "Validation results are stored in the default dataset, one item per input record.",
   "properties": {
-    "dataset": {
+    "results": {
       "type": "string",
-      "title": "Results dataset",
-      "description": "Dataset containing the GCC IBAN, VAT, and CR validation results.",
-      "template": "{{links.apiDefaultDatasetUrl}}/items"
+      "title": "Validation results",
+      "description": "Default dataset containing one validation row per input item, including allValid, IBAN, VAT and CR results.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
     }
   }
 }

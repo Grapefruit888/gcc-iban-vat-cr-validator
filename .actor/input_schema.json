@@ -1,6 +1,6 @@
 {
   "title": "GCC & Saudi IBAN, VAT & CR Validator Input",
-  "description": "Validate one or more Saudi Arabia and GCC IBANs, VAT/TRN tax numbers, and Saudi Commercial Registration (CR / Unified 7xx) numbers in bulk using official checksum and format rules.",
+  "description": "Validate one or more Saudi Arabia and GCC IBANs, VAT/TRN tax numbers, and Saudi Commercial Registration (CR / Unified 7xx) numbers in bulk using official checksum and format rules. Send an `items` array; each object can include `iban`, `vatNumber`, `crNumber`, optional `country`, and optional `id`.",
   "type": "object",
   "schemaVersion": 1,
   "properties": {
@@ -13,7 +13,7 @@
         {
           "id": "vendor-1",
           "country": "SA",
-          "iban": "SA0380000000608010167519",
+          "iban": "SA03 8000 0000 6080 1016 7519",
           "vatNumber": "310122393500003",
           "crNumber": "7001234567"
         }
@@ -22,7 +22,16 @@
         {
           "id": "vendor-1",
           "country": "SA",
-          "iban": "SA0380000000608010167519",
+          "iban": "SA03 8000 0000 6080 1016 7519",
+          "vatNumber": "310122393500003",
+          "crNumber": "7001234567"
+        }
+      ],
+      "example": [
+        {
+          "id": "vendor-1",
+          "country": "SA",
+          "iban": "SA03 8000 0000 6080 1016 7519",
           "vatNumber": "310122393500003",
           "crNumber": "7001234567"
         }
