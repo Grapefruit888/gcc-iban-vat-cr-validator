@@ -4,7 +4,10 @@ Validate IBANs, VAT numbers and Saudi Commercial Registration (CR) numbers for S
 
 **Limits:** Offline format and checksum checks only. This Actor does not contact banks or government systems, and it does not confirm account ownership.
 
-Need ZATCA e-invoice QR encoding or decoding? Use the sibling Actor [ZATCA QR Generator & Validator](https://apify.com/marwan2342354/zatca-qr-validator-encoder).
+## Related Actors
+
+- [ZATCA QR Generator & Validator](https://apify.com/marwan2342354/zatca-qr-validator-encoder) — Generate, decode and validate ZATCA Fatoora QR codes, including Arabic seller names and SVG output.
+- [ZATCA Phase 2 E-Invoice XML Validator](https://apify.com/marwan2342354/zatca-einvoice-xml-validator) — Offline pre-submission checks for ZATCA Phase 2 UBL 2.1 invoice XML, including VAT math, BR-KSA rules, QR cross-checks and invoice hash.
 
 ## What it does
 
