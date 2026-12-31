@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { resolveInputItems, resolveItemCountry } from './input.js';
 import { validateIban, validateSaudiCr, validateVat } from './validators.js';
 
 // 1. Valid Saudi Al Rajhi IBAN
@@ -49,4 +50,31 @@ assert.equal(crUnified.formatType, 'unified_700');
 const crBad = validateSaudiCr('12345');
 assert.equal(crBad.valid, false);
 
-console.log('ALL 6 GCC VALIDATOR UNIT TEST GROUPS PASSED');
+// 7. Store example input: Saudi IBAN Mod-97, VAT, and Unified CR
+const exampleIban = validateIban('SA03 8000 0000 6080 1016 7519', 'SA');
+assert.equal(exampleIban.valid, true);
+assert.equal(exampleIban.mod97Remainder, 1);
+assert.equal(validateVat('310122393500003', 'SA').valid, true);
+assert.equal(validateSaudiCr('7001234567').valid, true);
+
+const exampleAeIban = validateIban('AE07 0331 2345 6789 0123 456', 'AE');
+assert.equal(exampleAeIban.valid, true);
+assert.equal(exampleAeIban.mod97Remainder, 1);
+
+// 8. Canonical input plus legacy aliases
+assert.deepEqual(
+    resolveInputItems({
+        items: [{ id: 'vendor-1', country: 'SA', iban: 'SA0380000000608010167519' }],
+    }),
+    [{ id: 'vendor-1', country: 'SA', iban: 'SA0380000000608010167519' }],
+);
+assert.deepEqual(
+    resolveInputItems({
+        records: [{ id: 'legacy-1', vatCountry: 'SA', iban: 'SA0380000000608010167519' }],
+    }),
+    [{ id: 'legacy-1', vatCountry: 'SA', iban: 'SA0380000000608010167519' }],
+);
+assert.equal(resolveItemCountry({ country: 'AE', vatCountry: 'SA' }), 'AE');
+assert.equal(resolveItemCountry({ vatCountry: 'SA' }), 'SA');
+
+console.log('ALL 8 GCC VALIDATOR UNIT TEST GROUPS PASSED');

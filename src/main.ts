@@ -1,23 +1,19 @@
 import { Actor, log } from 'apify';
+import { resolveInputItems, resolveItemCountry, type ActorInput } from './input.js';
 import {
     validateIban,
     validateSaudiCr,
     validateVat,
     type CombinedResult,
-    type ValidationInputItem,
 } from './validators.js';
-
-interface ActorInput {
-    items?: ValidationInputItem[];
-}
 
 await Actor.init();
 
 try {
     const input = (await Actor.getInput<ActorInput>()) ?? {};
-    const items = input.items;
+    const items = resolveInputItems(input);
 
-    if (!Array.isArray(items) || items.length === 0) {
+    if (items.length === 0) {
         throw new Error(
             'Input `items` must be a non-empty array. Each item may include `iban`, `vatNumber`, `crNumber`, `country`, and optional `id`.',
         );
@@ -43,8 +39,9 @@ try {
             continue;
         }
 
-        const ibanResult = hasIban ? validateIban(item.iban!, item.country) : null;
-        const inferredCountry = item.country ?? ibanResult?.country ?? 'SA';
+        const country = resolveItemCountry(item);
+        const ibanResult = hasIban ? validateIban(item.iban!, country) : null;
+        const inferredCountry = country ?? ibanResult?.country ?? 'SA';
         const vatResult = hasVat ? validateVat(item.vatNumber!, inferredCountry) : null;
         const crResult = hasCr ? validateSaudiCr(item.crNumber!) : null;
 
