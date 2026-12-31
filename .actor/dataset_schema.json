@@ -1,31 +1,397 @@
 {
   "actorSpecification": 1,
+  "title": "GCC IBAN, VAT and CR validation results",
+  "description": "One dataset item per validated input record. Nested IBAN, VAT and CR objects are null when that field was omitted from the input item.",
   "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
     "type": "object",
     "properties": {
-      "index": { "type": "integer", "description": "Zero-based item index." },
-      "id": { "type": "string", "description": "Optional caller-provided record ID." },
-      "allValid": { "type": "boolean", "description": "True if every provided field passed validation." },
-      "ibanResult": { "type": "object", "description": "IBAN checksum, normalized format, country, length, and Saudi bank lookup result." },
-      "vatResult": { "type": "object", "description": "GCC/Saudi VAT or TRN validation result." },
-      "crResult": { "type": "object", "description": "Saudi CR / Unified National Number validation result." }
-    }
+      "index": {
+        "type": "integer",
+        "title": "Index",
+        "description": "Zero-based index of the input item in the items array.",
+        "nullable": true,
+        "example": 0
+      },
+      "id": {
+        "type": "string",
+        "title": "Record ID",
+        "description": "Optional caller-provided ID copied from the input item. Null when the caller omitted id.",
+        "nullable": true,
+        "example": "vendor-1"
+      },
+      "allValid": {
+        "type": "boolean",
+        "title": "All valid",
+        "description": "True only when every provided field on the item passed validation. VAT checks for Kuwait and Qatar are ignored because those countries have no live VAT format here.",
+        "nullable": true,
+        "example": true
+      },
+      "ibanResult": {
+        "type": "object",
+        "title": "IBAN result",
+        "description": "IBAN format, length, ISO 7064 Mod-97 checksum, country, and bank lookup. Null when the input item omitted iban.",
+        "nullable": true,
+        "required": [],
+        "additionalProperties": true,
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "IBAN valid",
+            "description": "True when the IBAN passed GCC format, length, country and Mod-97 checks.",
+            "nullable": true,
+            "example": true
+          },
+          "normalized": {
+            "type": "string",
+            "title": "Normalized IBAN",
+            "description": "IBAN with spaces removed and letters uppercased.",
+            "nullable": true,
+            "example": "SA0380000000608010167519"
+          },
+          "formatted": {
+            "type": "string",
+            "title": "Formatted IBAN",
+            "description": "Normalized IBAN grouped in blocks of four characters. Null when the IBAN is invalid.",
+            "nullable": true,
+            "example": "SA03 8000 0000 6080 1016 7519"
+          },
+          "country": {
+            "type": "string",
+            "title": "IBAN country",
+            "description": "ISO 3166-1 alpha-2 country code taken from the IBAN prefix.",
+            "nullable": true,
+            "example": "SA"
+          },
+          "countryName": {
+            "type": "string",
+            "title": "IBAN country name",
+            "description": "English country name for a supported GCC IBAN prefix.",
+            "nullable": true,
+            "example": "Saudi Arabia"
+          },
+          "expectedLength": {
+            "type": "integer",
+            "title": "Expected IBAN length",
+            "description": "Official IBAN length for the detected GCC country.",
+            "nullable": true,
+            "example": 24
+          },
+          "actualLength": {
+            "type": "integer",
+            "title": "Actual IBAN length",
+            "description": "Character length of the normalized IBAN.",
+            "nullable": true,
+            "example": 24
+          },
+          "bankCode": {
+            "type": "string",
+            "title": "Bank code",
+            "description": "Bank identifier extracted from the IBAN BBAN. For Saudi IBANs this is the 2-digit SAMA bank code.",
+            "nullable": true,
+            "example": "80"
+          },
+          "bankName": {
+            "type": "string",
+            "title": "Bank name",
+            "description": "Major Saudi bank name resolved from the SAMA bank code. Null for non-Saudi IBANs or unknown Saudi bank codes.",
+            "nullable": true,
+            "example": "Al Rajhi Bank"
+          },
+          "isSepa": {
+            "type": "boolean",
+            "title": "SEPA",
+            "description": "Always false. No GCC country is part of SEPA.",
+            "nullable": true,
+            "example": false
+          },
+          "mod97Remainder": {
+            "type": "integer",
+            "title": "Mod-97 remainder",
+            "description": "ISO 7064 Mod-97 remainder. A valid IBAN remainder is 1.",
+            "nullable": true,
+            "example": 1
+          },
+          "errors": {
+            "type": "array",
+            "title": "IBAN errors",
+            "description": "Human-readable IBAN validation errors. Empty when the IBAN is valid.",
+            "nullable": true,
+            "items": { "type": "string" },
+            "example": []
+          }
+        },
+        "example": {
+          "valid": true,
+          "normalized": "SA0380000000608010167519",
+          "formatted": "SA03 8000 0000 6080 1016 7519",
+          "country": "SA",
+          "countryName": "Saudi Arabia",
+          "expectedLength": 24,
+          "actualLength": 24,
+          "bankCode": "80",
+          "bankName": "Al Rajhi Bank",
+          "isSepa": false,
+          "mod97Remainder": 1,
+          "errors": []
+        }
+      },
+      "vatResult": {
+        "type": "object",
+        "title": "VAT result",
+        "description": "VAT or TRN format check for the inferred or requested country. Null when the input item omitted vatNumber.",
+        "nullable": true,
+        "required": [],
+        "additionalProperties": true,
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "VAT valid",
+            "description": "True when the VAT/TRN format passed. Null for Kuwait and Qatar, which have no live VAT format in this Actor.",
+            "nullable": true,
+            "example": true
+          },
+          "normalized": {
+            "type": "string",
+            "title": "Normalized VAT",
+            "description": "VAT/TRN value with spaces removed.",
+            "nullable": true,
+            "example": "310122393500003"
+          },
+          "country": {
+            "type": "string",
+            "title": "VAT country",
+            "description": "Country used for the VAT/TRN format check.",
+            "nullable": true,
+            "example": "SA"
+          },
+          "vatImplemented": {
+            "type": "boolean",
+            "title": "VAT implemented",
+            "description": "False for Kuwait and Qatar. True for SA, AE, BH and OM.",
+            "nullable": true,
+            "example": true
+          },
+          "standardRatePct": {
+            "type": "number",
+            "title": "Standard VAT rate",
+            "description": "Standard VAT rate percent for the checked country. Null when VAT is not implemented.",
+            "nullable": true,
+            "example": 15
+          },
+          "note": {
+            "type": "string",
+            "title": "VAT note",
+            "description": "Optional note, used when the country has no live VAT format.",
+            "nullable": true,
+            "example": "QA does not have live VAT implemented as of December 2026."
+          },
+          "errors": {
+            "type": "array",
+            "title": "VAT errors",
+            "description": "Human-readable VAT/TRN validation errors. Empty when the number is valid.",
+            "nullable": true,
+            "items": { "type": "string" },
+            "example": []
+          }
+        },
+        "example": {
+          "valid": true,
+          "normalized": "310122393500003",
+          "country": "SA",
+          "vatImplemented": true,
+          "standardRatePct": 15,
+          "errors": []
+        }
+      },
+      "crResult": {
+        "type": "object",
+        "title": "CR result",
+        "description": "Saudi Commercial Registration or Unified National Number format check. Null when the input item omitted crNumber.",
+        "nullable": true,
+        "required": [],
+        "additionalProperties": true,
+        "properties": {
+          "valid": {
+            "type": "boolean",
+            "title": "CR valid",
+            "description": "True when the value is a 10-digit Saudi CR or Unified 7xx number.",
+            "nullable": true,
+            "example": true
+          },
+          "normalized": {
+            "type": "string",
+            "title": "Normalized CR",
+            "description": "CR value with spaces and hyphens removed.",
+            "nullable": true,
+            "example": "7001234567"
+          },
+          "formatType": {
+            "type": "string",
+            "title": "CR format",
+            "description": "Detected CR format: unified_700, legacy_10_digit, or invalid.",
+            "nullable": true,
+            "enum": ["unified_700", "legacy_10_digit", "invalid"],
+            "example": "unified_700"
+          },
+          "note": {
+            "type": "string",
+            "title": "CR note",
+            "description": "Optional note describing the detected CR format.",
+            "nullable": true,
+            "example": "Matches Saudi Unified National Number (7xx) format under the 2025 Commercial Register Law."
+          },
+          "errors": {
+            "type": "array",
+            "title": "CR errors",
+            "description": "Human-readable CR validation errors. Empty when the number is valid.",
+            "nullable": true,
+            "items": { "type": "string" },
+            "example": []
+          }
+        },
+        "example": {
+          "valid": true,
+          "normalized": "7001234567",
+          "formatType": "unified_700",
+          "note": "Matches Saudi Unified National Number (7xx) format under the 2025 Commercial Register Law.",
+          "errors": []
+        }
+      }
+    },
+    "required": [],
+    "additionalProperties": true
   },
   "views": {
     "overview": {
-      "title": "Validation Results",
+      "title": "Overview",
+      "description": "One row per input item with the main validity, country, IBAN, bank, VAT and CR fields.",
       "transformation": {
-        "fields": ["index", "id", "allValid", "ibanResult", "vatResult", "crResult"]
+        "flatten": ["ibanResult", "vatResult", "crResult"],
+        "fields": [
+          "id",
+          "allValid",
+          "ibanResult.country",
+          "ibanResult.valid",
+          "ibanResult.normalized",
+          "ibanResult.bankCode",
+          "ibanResult.bankName",
+          "vatResult.country",
+          "vatResult.valid",
+          "vatResult.normalized",
+          "crResult.valid",
+          "crResult.normalized"
+        ]
       },
       "display": {
         "component": "table",
         "properties": {
-          "index": { "label": "#", "format": "number" },
           "id": { "label": "ID", "format": "text" },
-          "allValid": { "label": "All Valid", "format": "boolean" },
-          "ibanResult": { "label": "IBAN Check", "format": "object" },
-          "vatResult": { "label": "VAT Check", "format": "object" },
-          "crResult": { "label": "CR Check", "format": "object" }
+          "allValid": { "label": "All valid", "format": "boolean" },
+          "ibanResult.country": { "label": "IBAN country", "format": "text" },
+          "ibanResult.valid": { "label": "IBAN valid", "format": "boolean" },
+          "ibanResult.normalized": { "label": "Normalized IBAN", "format": "text" },
+          "ibanResult.bankCode": { "label": "Bank code", "format": "text" },
+          "ibanResult.bankName": { "label": "Bank name", "format": "text" },
+          "vatResult.country": { "label": "VAT country", "format": "text" },
+          "vatResult.valid": { "label": "VAT valid", "format": "boolean" },
+          "vatResult.normalized": { "label": "VAT / TRN", "format": "text" },
+          "crResult.valid": { "label": "CR valid", "format": "boolean" },
+          "crResult.normalized": { "label": "CR number", "format": "text" }
+        }
+      }
+    },
+    "iban": {
+      "title": "IBAN details",
+      "description": "IBAN checksum, normalized and formatted values, country, length and bank lookup.",
+      "transformation": {
+        "flatten": ["ibanResult"],
+        "fields": [
+          "id",
+          "ibanResult.valid",
+          "ibanResult.country",
+          "ibanResult.countryName",
+          "ibanResult.normalized",
+          "ibanResult.formatted",
+          "ibanResult.bankCode",
+          "ibanResult.bankName",
+          "ibanResult.mod97Remainder",
+          "ibanResult.expectedLength",
+          "ibanResult.actualLength",
+          "ibanResult.errors"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "id": { "label": "ID", "format": "text" },
+          "ibanResult.valid": { "label": "Valid", "format": "boolean" },
+          "ibanResult.country": { "label": "Country", "format": "text" },
+          "ibanResult.countryName": { "label": "Country name", "format": "text" },
+          "ibanResult.normalized": { "label": "Normalized IBAN", "format": "text" },
+          "ibanResult.formatted": { "label": "Formatted IBAN", "format": "text" },
+          "ibanResult.bankCode": { "label": "Bank code", "format": "text" },
+          "ibanResult.bankName": { "label": "Bank name", "format": "text" },
+          "ibanResult.mod97Remainder": { "label": "Mod-97", "format": "number" },
+          "ibanResult.expectedLength": { "label": "Expected length", "format": "number" },
+          "ibanResult.actualLength": { "label": "Actual length", "format": "number" },
+          "ibanResult.errors": { "label": "Errors", "format": "array" }
+        }
+      }
+    },
+    "vat": {
+      "title": "VAT / TRN details",
+      "description": "VAT or TRN format result, country, implementation status and standard rate.",
+      "transformation": {
+        "flatten": ["vatResult"],
+        "fields": [
+          "id",
+          "vatResult.valid",
+          "vatResult.country",
+          "vatResult.normalized",
+          "vatResult.vatImplemented",
+          "vatResult.standardRatePct",
+          "vatResult.note",
+          "vatResult.errors"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "id": { "label": "ID", "format": "text" },
+          "vatResult.valid": { "label": "Valid", "format": "boolean" },
+          "vatResult.country": { "label": "Country", "format": "text" },
+          "vatResult.normalized": { "label": "VAT / TRN", "format": "text" },
+          "vatResult.vatImplemented": { "label": "VAT implemented", "format": "boolean" },
+          "vatResult.standardRatePct": { "label": "Rate %", "format": "number" },
+          "vatResult.note": { "label": "Note", "format": "text" },
+          "vatResult.errors": { "label": "Errors", "format": "array" }
+        }
+      }
+    },
+    "cr": {
+      "title": "CR details",
+      "description": "Saudi CR and Unified 7xx format result.",
+      "transformation": {
+        "flatten": ["crResult"],
+        "fields": [
+          "id",
+          "crResult.valid",
+          "crResult.normalized",
+          "crResult.formatType",
+          "crResult.note",
+          "crResult.errors"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "id": { "label": "ID", "format": "text" },
+          "crResult.valid": { "label": "Valid", "format": "boolean" },
+          "crResult.normalized": { "label": "CR number", "format": "text" },
+          "crResult.formatType": { "label": "Format", "format": "text" },
+          "crResult.note": { "label": "Note", "format": "text" },
+          "crResult.errors": { "label": "Errors", "format": "array" }
         }
       }
     }
